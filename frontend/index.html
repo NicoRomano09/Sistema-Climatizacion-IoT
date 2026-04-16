@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌡️ Sistema de Climatización Automático</title>
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/2.1.0/chartjs-plugin-annotation.min.js"></script>
+    
+    <!-- MQTT Paho -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+    
+    <!-- Estilos CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>
+                <span>🌡️</span>
+                Sistema de Climatización Automático
+            </h1>
+            <div class="status-bar">
+                <div class="status">
+                    <div class="status-dot disconnected" id="statusDot"></div>
+                    <span id="statusText">Desconectado del Broker MQTT</span>
+                </div>
+                <div class="status">
+                    <span>📡 ESP32: <strong id="esp32Status">Esperando datos...</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controles de Conexión -->
+        <div class="connection-controls">
+            <div class="control-group">
+                <input type="text" id="brokerUrl" placeholder="Broker MQTT" value="broker.emqx.io">
+                <input type="number" id="brokerPort" placeholder="Puerto WebSocket" value="8083">
+                <input type="text" id="topicSub" placeholder="Topic Suscripción" value="esp32/nodo1/#">
+                <button class="btn-primary" onclick="connectMQTT()">🔌 Conectar</button>
+                <button class="btn-secondary" onclick="disconnectMQTT()">❌ Desconectar</button>
+            </div>
+        </div>
+
+        <!-- Grid Principal -->
+        <div class="main-grid">
+            <!-- Display de Temperatura -->
+            <div class="temp-display">
+                <div class="temp-label">Temperatura Actual</div>
+                <div class="temp-value" id="tempValue">--°</div>
+                <div class="temp-target">
+                    <strong>Temperatura Objetivo:</strong> <span id="targetTemp">22</span>°C
+                    <br>
+                    <small style="color: #9ca3af;">Rango de confort: 20-24°C</small>
+                </div>
+                <div class="comfort-indicator inactive" id="comfortIndicator">
+                    <div class="comfort-title" id="comfortTitle">Fuera del rango</div>
+                    <div class="comfort-subtitle" id="comfortSubtitle"></div>
+                </div>
+            </div>
+
+            <!-- Control de Climatización -->
+            <div class="climate-control">
+                <div class="control-title">⚙️ Control de Climatización</div>
+                
+                <div class="device-status">
+                    <div class="device-card heating" id="heatingCard">
+                        <div class="device-info">
+                            <div class="device-icon">🔥</div>
+                            <div>
+                                <div class="device-name">Calefacción</div>
+                                <div class="device-state" id="heatingState">Inactiva</div>
+                            </div>
+                        </div>
+                        <div class="status-badge inactive" id="heatingBadge">APAGADO</div>
+                    </div>
+
+                    <div class="device-card cooling" id="coolingCard">
+                        <div class="device-info">
+                            <div class="device-icon">❄️</div>
+                            <div>
+                                <div class="device-name">Aire Acondicionado</div>
+                                <div class="device-state" id="coolingState">Inactivo</div>
+                            </div>
+                        </div>
+                        <div class="status-badge inactive" id="coolingBadge">APAGADO</div>
+                    </div>
+                </div>
+
+                <div class="temp-controls">
+                    <label for="targetTempInput">Temperatura Deseada:</label>
+                    <input type="number" id="targetTempInput" min="16" max="30" value="22" step="0.5">
+                    <span>°C</span>
+                    <button class="btn-primary" onclick="setTargetTemp()">Aplicar</button>
+                </div>
+
+                <div class="auto-mode-container">
+                    <button class="btn-auto-mode auto" id="autoModeBtn" onclick="toggleAutoMode()">
+                        <span id="autoModeText">AUTO</span>
+                    </button>
+                </div>
+
+                <div class="manual-controls">
+                    <button class="btn-heating" id="heatingBtn" onclick="toggleHeating()">🔥 Encender Calefacción</button>
+                    <button class="btn-cooling" id="coolingBtn" onclick="toggleCooling()">❄️ Encender A/C</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="chart-section">
+            <div class="chart-title">📊 Historial de Temperatura</div>
+            <canvas id="tempChart"></canvas>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">📈 Lecturas del Sensor en Tiempo Real</div>
+            <canvas id="sensorChart"></canvas>
+            <div class="stats-box">
+                <strong>Estadísticas:</strong>
+                <span style="margin-left: 15px;">Min: <span id="tempMin">--</span>°C</span>
+                <span style="margin-left: 15px;">Max: <span id="tempMax">--</span>°C</span>
+                <span style="margin-left: 15px;">Promedio: <span id="tempAvg">--</span>°C</span>
+            </div>
+        </div>
+
+        <!-- Registro de Eventos -->
+        <div class="log-section">
+            <div class="control-title">📋 Registro de Eventos</div>
+            <div class="log-container" id="logContainer"></div>
+        </div>
+    </div>
+
+    <!-- JavaScript Modular -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
